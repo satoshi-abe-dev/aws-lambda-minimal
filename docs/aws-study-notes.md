@@ -328,7 +328,41 @@ curl に表示されるのは、`body` の文字列だけ。`tests/test_app.py` 
 
 ### CloudFormation とは
 
-CloudFormation は AWS のサービスの 1 つで、Lambda や API Gateway と同じく AWS が提供している。作ってほしいリソースを書いたファイル（テンプレート）を受け取り、そこに書いてあるリソースを AWS 上に作る。
+CloudFormation は、AWS のリソースを、コンソールで 1 つずつ作る代わりに、「作りたいものの一覧」を書いたファイルから、まとめて作ってくれるサービス。Lambda や API Gateway と同じく、AWS が提供しているサービスの 1 つ。
+
+#### 何が作れるか
+
+Lambda 専用ではない。AWS の多くのサービスのリソースを、同じ書き方で作れる。
+
+| 作るもの | 例 |
+|---|---|
+| 関数と API | Lambda の関数、API Gateway の HTTP API |
+| サーバー | EC2 のサーバー |
+| 保存先 | S3 のバケット、データベース |
+| 権限とネットワーク | IAM ロール、VPC（AWS 上の自分専用のネットワーク） |
+| ログ | CloudWatch Logs のロググループ |
+
+このサンプルは Lambda と API Gateway を作るので、CloudFormation が Lambda の道具に見える。実際に Lambda 向けなのは、CloudFormation の上に乗っている SAM の方（SAM の節）。
+
+#### テンプレートの例
+
+テンプレートは、作りたいリソースを並べたファイル。S3 のバケットを 1 つ作るだけなら、次の 3 行で済む。
+
+```yaml
+Resources:
+  MyBucket:
+    Type: AWS::S3::Bucket
+```
+
+`MyBucket` は自分で付ける呼び名、`Type` は作るリソースの種類（`AWS::S3::Bucket` は S3 のバケット）。このファイルを CloudFormation に渡すと、バケットが 1 つできる。リソースを増やすときは、同じ形で行を足す。このサンプルの `template.yaml` は、Lambda、ロググループなどを同じ形で並べたもの。
+
+#### 動き方
+
+1. テンプレートを CloudFormation に渡す
+2. CloudFormation が、書いてあるリソースを、作る順番を考えながら作る（IAM ロールを先に作ってから Lambda を作る、など）
+3. 作ったものが、スタックとして 1 つにまとまる
+
+同じテンプレートを渡せば、何度でも同じものができる。スタックを削除すれば、中のリソースもまとめて消える。
 
 | | 内容 | このサンプルでは |
 |---|---|---|
