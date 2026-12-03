@@ -618,11 +618,11 @@ AWS にリソースを作る方法は、`sam deploy` のほかにもある。こ
 | `aws cloudformation deploy` | AWS CLI から CloudFormation にテンプレートを渡す。コードを zip にして S3 に置く作業は、自分で行う | `sam deploy` が内部で行っている作業を、自分で行う形。作られるものは同じ |
 | AWS マネジメントコンソール | ブラウザの画面で、Lambda や API Gateway を 1 つずつ作る | 設計図（`template.yaml`）が残らず、同じ構成を作り直しにくい。違いは 4 章の「手でリソースを作る場合との違い」にある |
 | `aws lambda update-function-code` | 作成済みの Lambda 関数のコードだけを差し替える | 関数がすでにある場合の更新用。API Gateway などは作れない |
-| AWS CDK | Python や TypeScript などのプログラミング言語で構成を書く。内部では CloudFormation がリソースを作る | `template.yaml` の代わりに、プログラミング言語で書く方式 |
+| AWS CDK（Cloud Development Kit） | 作りたいリソースを、YAML ではなく Python や TypeScript などのプログラミング言語で書く道具。書いたコードから CloudFormation のテンプレートを作り、CloudFormation がリソースを作る | `template.yaml` の代わりに、プログラミング言語で書く方式。SAM と同じく、CloudFormation の上に乗る道具 |
 | Terraform | HashiCorp の別の道具で構成を書く。CloudFormation は使わない | [terraform.md](terraform.md) に、SAM との違いがある |
 | GitHub Actions などの自動デプロイ | main ブランチへの push をきっかけに、`sam deploy` などを自動で実行する | 実行する場所が Mac から GitHub に移るだけで、中身は `sam deploy` と同じ。README の「次のステップ」にある |
 
-`sam deploy`、`aws cloudformation deploy`、CDK は、どれも CloudFormation がリソースを作る。Terraform だけが、CloudFormation を使わない別の仕組み。
+`sam deploy`、`aws cloudformation deploy`、AWS CDK は、どれも CloudFormation がリソースを作る。Terraform だけが、CloudFormation を使わない別の仕組み。
 
 ### `samconfig.toml` の中身
 
