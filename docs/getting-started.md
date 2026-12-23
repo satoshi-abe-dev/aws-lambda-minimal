@@ -306,7 +306,7 @@ pytest
 4 passed in 0.01s
 ```
 
-テストは `tests/test_app.py` にある。API Gateway から Lambda に渡されるイベント（辞書）を自分で作り、ハンドラに渡して、返ってきたステータスコードと本文を確かめている。
+テストは `tests/test_app.py` にある。API Gateway から Lambda に渡されるイベント（辞書）を自分で作り、ハンドラに渡して、返ってきたステータスコードと本文を確かめている。pytest の仕組みと使い方は [pytest.md](pytest.md) にある。
 
 ## 7. デプロイ
 
