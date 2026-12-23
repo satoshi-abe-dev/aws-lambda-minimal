@@ -12,7 +12,7 @@ AWS Lambda と Amazon API Gateway（HTTP API）で作る、最小構成の Web A
 AWS アカウントの作成から後片付けまでの詳しい手順は、[docs/getting-started.md](docs/getting-started.md) にある。手順書の冒頭の「全体の流れ」に、各章で何をするか、何のためかを表でまとめている。
 用語の意味と、使う AWS のサービスやコマンドの役割は、まとめノート [docs/aws-study-notes.md](docs/aws-study-notes.md) にある（お店にたとえて説明している）。手順書には手順だけを書いている。
 テストに使っている pytest の仕組みと使い方は、[docs/pytest.md](docs/pytest.md) にある。
-`requirements.txt` と `requirements-dev.txt` の役割は、[docs/requirements-and-requirements-dev.md](docs/requirements-and-requirements-dev.md) にある。
+`requirements.txt` と `requirements-dev.txt` の役割は、[docs/requirements_requirements-dev.md](docs/requirements_requirements-dev.md) にある。
 
 ## 構成
 
@@ -41,7 +41,7 @@ flowchart LR
 │   ├── getting-started.md  # 手順書（手順だけ）
 │   ├── aws-study-notes.md  # まとめノート（用語集と仕組みの説明）
 │   ├── pytest.md           # pytest のメモ（仕組みと使い方）
-│   ├── requirements-and-requirements-dev.md  # requirements.txt と requirements-dev.txt のメモ
+│   ├── requirements_requirements-dev.md  # requirements.txt と requirements-dev.txt のメモ
 │   └── terraform.md        # Terraform のメモ（SAM との違い）
 ├── template.yaml           # SAM テンプレート
 ├── requirements-dev.txt    # 開発用の依存（pytest）
