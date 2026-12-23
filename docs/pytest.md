@@ -171,6 +171,58 @@ tests/test_app.py ....                                                   [100%]
 | `tests/test_app.py ....` | 3, 4. `tests/test_app.py` の 4 つの関数を呼び出し、4 つとも成功（`.` が 4 つ） |
 | `4 passed in 0.00s` | 5. 4 つ成功。かかった時間は 0.00 秒 |
 
+### 関数を集めて、実行する仕組み
+
+上の表の 2 と 3 は、次のように進む。
+
+**2. 集める**
+
+1. `tests/test_app.py` を、Python のファイルとして読み込む。読み込むと、ファイルの中身が上から順に実行される。
+   - `import` や `from app import lambda_handler` の行が実行され、`src/app.py` が読み込まれる。
+   - `def test_with_name():` のような `def` の行は、関数を作るだけで、関数の中身は実行されない。
+2. 読み込んだファイルの中にある名前を調べ、`test_` で始まる関数を、一覧にする。このサンプルでは、次の 4 つ。`make_event` は、名前が `test_` で始まらないので、一覧に入らない。
+   - `test_with_name`
+   - `test_without_name`
+   - `test_with_empty_name`
+   - `test_with_japanese_name`
+
+**3. 実行する**
+
+一覧の関数を、ファイルに書いてある順（上から下）に、1 つずつ**引数なし**で呼び出す。たとえば、次の呼び出しと同じ。
+
+```python
+test_with_name()
+```
+
+呼び出した結果は、次のように判断される。
+
+| 呼び出した結果 | 判断 |
+|---|---|
+| 関数が最後まで動いて、何も起きなかった | 成功（`.`） |
+| 関数の途中で、`assert` が成り立たず、エラー（`AssertionError`）が出た | 失敗（`F`） |
+
+考え方を表した簡単な例を示す（実際の pytest の中身ではない）。
+
+```python
+import test_app                           # ファイルを読み込む
+
+for 名前 in test_app の中の名前:
+    if 名前が "test_" で始まる:
+        関数 = test_app の中の、その名前の関数
+        try:
+            関数()                        # 引数なしで呼び出す
+        except AssertionError:
+            失敗と記録する
+        else:
+            成功と記録する
+```
+
+### 引数について
+
+- **テストの関数（`test_with_name` など）には、pytest は引数を渡さない。** このサンプルの 4 つの関数は、引数を持たない（`def test_with_name():`）。
+- **`lambda_handler` の引数は、テストの関数の中で、自分で渡している。** たとえば、`lambda_handler(make_event({"name": "Taro"}), None)` は、1 つ目の引数 `event` に `make_event(...)` で作ったイベントを、2 つ目の引数 `context` に `None`（何もない、という値）を渡している。
+- テストの関数に引数を書くと、pytest は、その名前の「フィクスチャ」（pytest が用意する、テスト用の部品）を探して渡す。このサンプルでは、使っていない。
+
 ### 実行したときに起きないこと
 
 - **AWS には接続しない。** `lambda_handler` を、手元の Mac の Python が直接呼び出すだけ。デプロイも、料金も、関係しない。
