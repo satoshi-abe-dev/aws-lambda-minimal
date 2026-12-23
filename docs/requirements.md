@@ -19,7 +19,7 @@ pandas
 | 書き方 | 道具の名前を、1 行に 1 つずつ書く。道具が増えたら、行を足す |
 | 書く道具 | プログラムが動くのに必要な道具。本番でも使うもの |
 | 置く場所 | `src/requirements.txt`（`template.yaml` の `CodeUri: src/` で指定したフォルダの中） |
-| 読む人 | 2 つある。`sam build`（Lambda に送る道具をインストールする）と、自分で実行する `pip install -r requirements.txt`（手元の Mac に道具をインストールする） |
+| インストールするコマンド | 2 つある。`sam build`（Lambda に送る道具をインストールする）と、自分で実行する `pip install -r requirements.txt`（手元の Mac に道具をインストールする） |
 | 名前の決まり | `sam build` が読む名前は `requirements.txt`。ほかの名前では読まれない |
 | 名前の意味 | `requirements` は「必要なもの」 |
 | AWS に送られるか | 送られる。`sam build` が、書かれた道具をインストールし、コードと一緒にまとめて Lambda に送る |
@@ -41,7 +41,7 @@ pytest
 | 書き方 | 道具の名前を、1 行に 1 つずつ書く。道具が増えたら、行を足す |
 | 書く道具 | 開発中だけ使う道具（テストなど）。本番では使わない |
 | 置く場所 | リポジトリの一番上（`src/` の外） |
-| 読む人 | `pip install -r requirements-dev.txt` を実行したときの `pip`（自分で実行する） |
+| インストールするコマンド | `pip install -r requirements-dev.txt`（自分で実行する。手元の Mac に道具をインストールする） |
 | 名前の決まり | ない。`-dev` は、慣習で付けている |
 | 名前の意味 | `requirements` は「必要なもの」、`dev` は「開発用」（development）。開発用は、プログラムを作る間だけ手元で使うという意味 |
 | AWS に送られるか | 送られない。Lambda は `src/` の中身だけを受け取るため、pytest は AWS に入らない |
