@@ -54,7 +54,7 @@ Python のテストを、自動で実行してくれる開発用ツール。
 
 ## 4. pytest をインストールするコマンド
 
-`requirements-dev.txt`（インストールする開発用ツールを書いたファイル。[requirements.md](requirements.md) で説明している）と `.venv` が揃ったら、次のコマンドで pytest をインストールする。
+`requirements-dev.txt`（インストールする開発用ツールを書いたファイル。[requirements-and-requirements-dev.md](requirements-and-requirements-dev.md) で説明している）と `.venv` が揃ったら、次のコマンドで pytest をインストールする。
 
 ```bash
 pip install -r requirements-dev.txt
@@ -267,6 +267,6 @@ def test_with_symbol_name():
 ## 関連
 
 - 手順: [getting-started.md](getting-started.md) の 6 章（ローカルでのテスト）と 9 章（コードを変更して再デプロイする）
-- `requirements-dev.txt` と `requirements.txt`: [requirements.md](requirements.md)
+- `requirements-dev.txt` と `requirements.txt`: [requirements-and-requirements-dev.md](requirements-and-requirements-dev.md)
 - 用語と仕組み: [aws-study-notes.md](aws-study-notes.md)
 - 公式ドキュメント: [pytest documentation](https://docs.pytest.org/)
