@@ -51,13 +51,13 @@ pytest
 
 ### いつ使うか
 
-`requirements-dev.txt` は、プログラムとして実行されない。読むのは、`pip install -r requirements-dev.txt` を実行したときの `pip` だけ。
+`requirements-dev.txt` は、ただの一覧表で、プログラムとして実行されない。使われるのは、`pip install -r requirements-dev.txt` を実行したときだけ。このコマンドが、ファイルに書かれた道具をインストールする。
 
-| 場面 | 読まれるか |
+| 場面 | 使われるか |
 |---|---|
-| `pip install -r requirements-dev.txt` を実行したとき | 読まれる。書かれた道具（pytest）がインストールされる |
-| `pytest` を実行したとき | 読まれない。インストール済みの pytest が動くだけ |
-| `sam build` や `sam deploy` を実行したとき | 読まれない。SAM が見るのは `src/` の中だけで、このファイルは `src/` の外にある |
+| `pip install -r requirements-dev.txt` を実行したとき | 使われる。書かれた道具（pytest）がインストールされる |
+| `pytest` を実行したとき | 使われない。インストール済みの pytest が動くだけ |
+| `sam build` や `sam deploy` を実行したとき | 使われない。SAM が見るのは `src/` の中だけで、このファイルは `src/` の外にある |
 
 実行するのは、`.venv` を作った直後の 1 回。pytest は `.venv` に残るので、2 回目以降は実行しない。次の場合は、もう一度実行する。
 
