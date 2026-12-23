@@ -30,89 +30,14 @@ Python のテストを、自動で実行してくれる道具。
 
 | 項目 | 内容 |
 |---|---|
-| 種類 | Python 用のテストの道具。Python に最初から入っているものではなく、あとからインストールする（3〜5 の節で説明する） |
+| 種類 | Python 用のテストの道具。Python に最初から入っているものではなく、あとからインストールする（3〜4 の節で説明する） |
 | 使い方 | ターミナルで `pytest` と入力して実行する |
 | 何をテストするか | `src/app.py` の `lambda_handler`（リクエストが来るたびに Lambda が呼び出す関数） |
 | AWS への接続 | しない。手元の Mac の中だけで動く |
 
 「関数」は、名前を付けた処理のまとまり。Python では `def 名前():` の形で書く。
 
-## 3. requirements-dev.txt とは
-
-pytest は Python に最初から入っていないため、使う前にインストールする。`requirements-dev.txt` は、何をインストールするかを書いておくファイル。リポジトリの一番上にある。
-
-中身は、次の 1 行だけ。
-
-```
-pytest
-```
-
-| 項目 | 内容 |
-|---|---|
-| 種類 | ただのテキストファイル（拡張子が `.txt`） |
-| 書き方 | インストールしたい道具の名前を、1 行に 1 つずつ書く。道具が増えたら、行を足す |
-| 名前の意味 | `requirements` は「必要なもの」、`dev` は「開発用」（development）。開発用は、プログラムを作る間だけ手元で使うという意味 |
-| AWS に送られるか | 送られない。Lambda は `src/` の中身だけを受け取るため、pytest は AWS に入らない |
-
-ファイルの名前に決まりはない。`-dev` は、慣習で付けている。
-
-一覧表にしておく理由は、道具をまとめてインストールできるため。`pip install pytest` と直接打っても pytest はインストールできるが、一覧表があれば、別の Mac でも同じコマンド 1 つで、同じ道具がインストールされる。道具が増えても、同じコマンドで済む。
-
-### いつ使うか
-
-`requirements-dev.txt` は、プログラムとして実行されない。読むのは、`pip install -r requirements-dev.txt` を実行したときの `pip` だけ。
-
-| 場面 | 読まれるか |
-|---|---|
-| `pip install -r requirements-dev.txt` を実行したとき | 読まれる。書かれた道具（pytest）がインストールされる |
-| `pytest` を実行したとき | 読まれない。インストール済みの pytest が動くだけ |
-| `sam build` や `sam deploy` を実行したとき | 読まれない。SAM が見るのは `src/` の中だけで、このファイルは `src/` の外にある |
-
-実行するのは、`.venv` を作った直後の 1 回。pytest は `.venv` に残るので、2 回目以降は実行しない。次の場合は、もう一度実行する。
-
-- `.venv` を作り直したとき
-- 別の Mac で環境を作るとき
-- `requirements-dev.txt` に道具を足したとき
-
-### requirements.txt との関係
-
-どちらも、インストールする道具を 1 行に 1 つずつ書いたファイル。違いは、その道具を使う場所にある。
-
-| ファイル | 書く道具 | 具体例 | 使う場所 | このサンプルにあるか |
-|---|---|---|---|---|
-| `requirements.txt` | プログラムが動くのに必要な道具 | `requests`（外部の Web API を呼び出す）、`pandas`（表のデータを処理する） | 本番（このサンプルでは AWS 上の Lambda） | ない |
-| `requirements-dev.txt` | 開発中だけ使う道具 | `pytest`（テストを実行する）、`black`（コードの見た目を整える）、`flake8`（コードの書き方の間違いを見つける） | 手元の Mac | ある（pytest の 1 行） |
-
-- `requirements.txt` がないのは、`src/app.py` が、Python に最初から入っている `json` しか使っていないため。追加でインストールする道具がない。
-- Lambda で使う道具が増えたときは、`src/requirements.txt` を作って書く。`sam build` がこのファイルを読み、書かれた道具を、コードと一緒にまとめて Lambda に送る。
-- ファイル名の決まりは、片方だけにある。`sam build` が読む名前は、`src/` に置いた `requirements.txt` と決まっている。`requirements-dev.txt` の名前は自由で、`pip install -r` に渡せば、どの名前でも読める。
-
-### requirements.txt の中身をインストールする
-
-`requirements-dev.txt` と同じ書き方で、`-r` の後ろのファイル名だけを変える。
-
-```bash
-pip install -r requirements.txt
-```
-
-インストールする人は、場面で変わる。
-
-| 場面 | インストールする人 |
-|---|---|
-| 手元の Mac で、`requirements.txt` の道具を使いたいとき | 自分で `pip install -r requirements.txt` を実行する（`.venv` に入った状態で） |
-| Lambda（AWS 上）で使う道具 | `sam build` が自動で行う。`src/requirements.txt` を読み、書かれた道具をコードと一緒にまとめて Lambda に送る |
-
-- Lambda のために、自分で `pip install` を実行する必要はない。`sam build` が代わりに実行する。
-- 手元の Mac で `src/app.py` を動かして確かめたいときは、同じ道具が Mac にも要る。その場合は、自分で上のコマンドを実行する。
-- 2 つのファイルをまとめてインストールするときは、`-r` を並べて書く。
-
-  ```bash
-  pip install -r requirements.txt -r requirements-dev.txt
-  ```
-
-- このサンプルには `requirements.txt` がない。道具が増えたときに、`src/requirements.txt` を作って道具の名前を書き、`sam build` を実行する。
-
-## 4. .venv（仮想環境）とは
+## 3. .venv（仮想環境）とは
 
 このサンプル専用の、Python の道具の置き場。「仮想環境」と呼ぶ。
 
@@ -127,9 +52,9 @@ pip install -r requirements.txt
 
 `.venv` は、「このサンプル用の道具箱」にあたる。pytest はこの箱の中にインストールする。箱に入った状態でないと、`pytest` と打っても、見つからないというエラーになる。
 
-## 5. pytest をインストールするコマンド
+## 4. pytest をインストールするコマンド
 
-`requirements-dev.txt` と `.venv` が揃ったら、次のコマンドで pytest をインストールする。
+`requirements-dev.txt`（インストールする道具を書いたファイル。[requirements.md](requirements.md) で説明している）と `.venv` が揃ったら、次のコマンドで pytest をインストールする。
 
 ```bash
 pip install -r requirements-dev.txt
@@ -155,7 +80,7 @@ pip install -r requirements-dev.txt
 
 1〜3 は最初の 1 回でよい。2 回目からは、2 の `activate` のあと、4 を実行する（ターミナルを開き直したときは、2 をやり直す）。
 
-## 6. テストの正体は「関数」
+## 5. テストの正体は「関数」
 
 pytest のテストは、特別なものではなく、普通の Python の関数。名前の付け方に決まりがあり、`test_` で始まる関数が、テストとして扱われる。
 
@@ -168,7 +93,7 @@ pytest のテストは、特別なものではなく、普通の Python の関�
 | `test_with_empty_name` | `name` が空（何も入っていない）でも `Hello, World!` が返る |
 | `test_with_japanese_name` | `name=太郎` を渡すと `Hello, 太郎!` が返る |
 
-## 7. テスト 1 つの中身
+## 6. テスト 1 つの中身
 
 `test_with_name` を例に、1 行ずつ見る。
 
@@ -202,7 +127,7 @@ Lambda は、API Gateway（受付の窓口）からリクエストの情報を�
 
 `assert` の行がすべて成り立てば、そのテストは成功になる。
 
-## 8. 実行すると何が起きるか
+## 7. 実行すると何が起きるか
 
 ターミナル（コマンドを入力する画面）で、プロジェクトのフォルダに移動し、仮想環境に入って実行する。
 
@@ -224,7 +149,7 @@ pytest
 2. 見つかったテストを、1 つずつ実行する。
 3. 成功と失敗の数をまとめて表示する。
 
-## 9. どのファイルのどの関数が実行されるか
+## 8. どのファイルのどの関数が実行されるか
 
 `pytest` を実行すると、実行したフォルダの下を、サブフォルダの中まで探す。そして、次の条件に当てはまるものだけを実行する。
 
@@ -248,7 +173,7 @@ pytest
 - **`src/app.py` の中に `def test_...` と書いても実行されない。** ファイル名の条件に当てはまらないため。
 - **探し方を変える設定ファイル（`pytest.ini`、`pyproject.toml` など）は、このサンプルにない。** pytest の標準の決まりのまま動いている。
 
-## 10. 結果の見方
+## 9. 結果の見方
 
 ### すべて成功したとき
 
@@ -305,7 +230,7 @@ FAILED tests/test_app.py::test_with_name - AssertionError: assert {'message':...
 
 `E` の行に出る、実際の値と期待した値を見比べて、どちらの間違いかを判断する。
 
-## 11. 実行する範囲を決める
+## 10. 実行する範囲を決める
 
 `pytest` だけだと、見つかったテストがすべて実行される。範囲を決めたいときは、あとに指定を足す。
 
@@ -317,7 +242,7 @@ FAILED tests/test_app.py::test_with_name - AssertionError: assert {'message':...
 | `pytest -k japanese` | 名前に `japanese` を含むテストだけ |
 | `pytest -v` | すべて実行し、テストの名前を 1 つずつ表示する |
 
-## 12. テストを足す
+## 11. テストを足す
 
 `tests/test_app.py` に、`test_` で始まる関数を書き足す。登録の作業はなく、次に `pytest` を実行したときに、自動で実行される。
 
@@ -332,7 +257,7 @@ def test_with_symbol_name():
 
 関数の名前の先頭に `test_` が付いていないと、書いてあっても実行されない。テストを書いたのに結果の数が増えていないときは、関数の名前の先頭を見る。
 
-## 13. このサンプルで pytest を使う場面
+## 12. このサンプルで pytest を使う場面
 
 | 場面 | 使い方 |
 |---|---|
@@ -342,5 +267,6 @@ def test_with_symbol_name():
 ## 関連
 
 - 手順: [getting-started.md](getting-started.md) の 6 章（ローカルでのテスト）と 9 章（コードを変更して再デプロイする）
+- `requirements-dev.txt` と `requirements.txt`: [requirements.md](requirements.md)
 - 用語と仕組み: [aws-study-notes.md](aws-study-notes.md)
 - 公式ドキュメント: [pytest documentation](https://docs.pytest.org/)

@@ -1,0 +1,83 @@
+# requirements.txt と requirements-dev.txt のメモ
+
+Python の道具（パッケージ）をインストールするときに使う 2 つのファイル、`requirements-dev.txt` と `requirements.txt` についてまとめたメモ。このサンプルでテストに使っている pytest は、`requirements-dev.txt` に書いてある。
+
+## requirements-dev.txt とは
+
+pytest は Python に最初から入っていないため、使う前にインストールする。`requirements-dev.txt` は、何をインストールするかを書いておくファイル。リポジトリの一番上にある。
+
+中身は、次の 1 行だけ。
+
+```
+pytest
+```
+
+| 項目 | 内容 |
+|---|---|
+| 種類 | ただのテキストファイル（拡張子が `.txt`） |
+| 書き方 | インストールしたい道具の名前を、1 行に 1 つずつ書く。道具が増えたら、行を足す |
+| 名前の意味 | `requirements` は「必要なもの」、`dev` は「開発用」（development）。開発用は、プログラムを作る間だけ手元で使うという意味 |
+| AWS に送られるか | 送られない。Lambda は `src/` の中身だけを受け取るため、pytest は AWS に入らない |
+
+ファイルの名前に決まりはない。`-dev` は、慣習で付けている。
+
+一覧表にしておく理由は、道具をまとめてインストールできるため。`pip install pytest` と直接打っても pytest はインストールできるが、一覧表があれば、別の Mac でも同じコマンド 1 つで、同じ道具がインストールされる。道具が増えても、同じコマンドで済む。
+
+### いつ使うか
+
+`requirements-dev.txt` は、プログラムとして実行されない。読むのは、`pip install -r requirements-dev.txt` を実行したときの `pip` だけ。
+
+| 場面 | 読まれるか |
+|---|---|
+| `pip install -r requirements-dev.txt` を実行したとき | 読まれる。書かれた道具（pytest）がインストールされる |
+| `pytest` を実行したとき | 読まれない。インストール済みの pytest が動くだけ |
+| `sam build` や `sam deploy` を実行したとき | 読まれない。SAM が見るのは `src/` の中だけで、このファイルは `src/` の外にある |
+
+実行するのは、`.venv` を作った直後の 1 回。pytest は `.venv` に残るので、2 回目以降は実行しない。次の場合は、もう一度実行する。
+
+- `.venv` を作り直したとき
+- 別の Mac で環境を作るとき
+- `requirements-dev.txt` に道具を足したとき
+
+## requirements.txt との関係
+
+どちらも、インストールする道具を 1 行に 1 つずつ書いたファイル。違いは、その道具を使う場所にある。
+
+| ファイル | 書く道具 | 具体例 | 使う場所 | このサンプルにあるか |
+|---|---|---|---|---|
+| `requirements.txt` | プログラムが動くのに必要な道具 | `requests`（外部の Web API を呼び出す）、`pandas`（表のデータを処理する） | 本番（このサンプルでは AWS 上の Lambda） | ない |
+| `requirements-dev.txt` | 開発中だけ使う道具 | `pytest`（テストを実行する）、`black`（コードの見た目を整える）、`flake8`（コードの書き方の間違いを見つける） | 手元の Mac | ある（pytest の 1 行） |
+
+- `requirements.txt` がないのは、`src/app.py` が、Python に最初から入っている `json` しか使っていないため。追加でインストールする道具がない。
+- Lambda で使う道具が増えたときは、`src/requirements.txt` を作って書く。`sam build` がこのファイルを読み、書かれた道具を、コードと一緒にまとめて Lambda に送る。
+- ファイル名の決まりは、片方だけにある。`sam build` が読む名前は、`src/` に置いた `requirements.txt` と決まっている。`requirements-dev.txt` の名前は自由で、`pip install -r` に渡せば、どの名前でも読める。
+
+## requirements.txt の中身をインストールする
+
+`requirements-dev.txt` と同じ書き方で、`-r` の後ろのファイル名だけを変える。
+
+```bash
+pip install -r requirements.txt
+```
+
+インストールする人は、場面で変わる。
+
+| 場面 | インストールする人 |
+|---|---|
+| 手元の Mac で、`requirements.txt` の道具を使いたいとき | 自分で `pip install -r requirements.txt` を実行する（`.venv` に入った状態で） |
+| Lambda（AWS 上）で使う道具 | `sam build` が自動で行う。`src/requirements.txt` を読み、書かれた道具をコードと一緒にまとめて Lambda に送る |
+
+- Lambda のために、自分で `pip install` を実行する必要はない。`sam build` が代わりに実行する。
+- 手元の Mac で `src/app.py` を動かして確かめたいときは、同じ道具が Mac にも要る。その場合は、自分で上のコマンドを実行する。
+- 2 つのファイルをまとめてインストールするときは、`-r` を並べて書く。
+
+  ```bash
+  pip install -r requirements.txt -r requirements-dev.txt
+  ```
+
+- このサンプルには `requirements.txt` がない。道具が増えたときに、`src/requirements.txt` を作って道具の名前を書き、`sam build` を実行する。
+
+## 関連
+
+- pytest の仕組みと使い方、`.venv` と `pip install -r` の説明: [pytest.md](pytest.md)
+- 手順: [getting-started.md](getting-started.md) の 6 章（ローカルでのテスト）
