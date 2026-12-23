@@ -1,5 +1,8 @@
 # aws-lambda-minimal
 
+> [!IMPORTANT]
+> **このリポジトリは、自分の AWS 勉強用のサンプルである。**
+
 AWS Lambda と Amazon API Gateway（HTTP API）で作る、最小構成の Web API のサンプル。
 インフラは AWS SAM で定義していて、コマンド数個でデプロイと削除ができる。Docker は使わない。
 
