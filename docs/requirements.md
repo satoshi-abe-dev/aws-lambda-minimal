@@ -124,7 +124,9 @@ pip install -r requirements.txt -r requirements-dev.txt
 
 ## SAM を使った場合
 
-AWS SAM（`sam build`、`sam deploy`）を使うと、2 つのファイルの扱いが、次のように変わる。
+SAM（Serverless Application Model）は、CloudFormation のテンプレートを Lambda 向けに短く書け、ビルドからデプロイまでをコマンドでまとめて行える道具で、リソースを実際に作るのは CloudFormation。このサンプルでは、`sam build`（コードをデプロイ用にまとめる）と `sam deploy`（AWS に送って作る）を使う。詳しい説明は [aws-study-notes.md](aws-study-notes.md) にある。
+
+SAM を使うと、2 つのファイルの扱いが、次のように変わる。
 
 ### requirements.txt
 
