@@ -2,6 +2,26 @@
 
 Python の道具（パッケージ）をインストールするときに使う 2 つのファイル、`requirements-dev.txt` と `requirements.txt` についてまとめたメモ。このサンプルでテストに使っている pytest は、`requirements-dev.txt` に書いてある。
 
+## requirements.txt とは
+
+プログラムが動くのに必要な道具（パッケージ）の名前を、1 行に 1 つずつ書いたファイル。Python のプログラムを作るときの、広く使われている決まった名前。
+
+たとえば、Lambda のコードが `requests`（外部の Web API を呼び出す道具）と `pandas`（表のデータを処理する道具）を使うときは、次のように書く。
+
+```
+requests
+pandas
+```
+
+| 項目 | 内容 |
+|---|---|
+| 種類 | ただのテキストファイル（拡張子が `.txt`） |
+| 書く道具 | プログラムが動くのに必要な道具。本番でも使うもの |
+| 置く場所 | Lambda で使う道具は、`src/requirements.txt`（`template.yaml` の `CodeUri: src/` で指定したフォルダの中） |
+| 読む人 | `sam build`。書かれた道具をインストールし、コードと一緒にまとめて Lambda に送る |
+| 名前の決まり | `sam build` が読む名前は `requirements.txt`。ほかの名前では読まれない |
+| このサンプルにあるか | ない。`src/app.py` が、Python に最初から入っている `json` しか使っておらず、追加でインストールする道具がないため |
+
 ## requirements-dev.txt とは
 
 pytest は Python に最初から入っていないため、使う前にインストールする。`requirements-dev.txt` は、何をインストールするかを書いておくファイル。リポジトリの一番上にある。
