@@ -58,6 +58,35 @@ pytest
 
 一覧表にしておく理由は、道具をまとめてインストールできるため。`pip install pytest` と直接打っても pytest はインストールできるが、一覧表があれば、別の Mac でも同じコマンド 1 つで、同じ道具がインストールされる。道具が増えても、同じコマンドで済む。
 
+### いつ使うか
+
+`requirements-dev.txt` は、プログラムとして実行されない。読むのは、`pip install -r requirements-dev.txt` を実行したときの `pip` だけ。
+
+| 場面 | 読まれるか |
+|---|---|
+| `pip install -r requirements-dev.txt` を実行したとき | 読まれる。書かれた道具（pytest）がインストールされる |
+| `pytest` を実行したとき | 読まれない。インストール済みの pytest が動くだけ |
+| `sam build` や `sam deploy` を実行したとき | 読まれない。SAM が見るのは `src/` の中だけで、このファイルは `src/` の外にある |
+
+実行するのは、`.venv` を作った直後の 1 回。pytest は `.venv` に残るので、2 回目以降は実行しない。次の場合は、もう一度実行する。
+
+- `.venv` を作り直したとき
+- 別の Mac で環境を作るとき
+- `requirements-dev.txt` に道具を足したとき
+
+### requirements.txt との関係
+
+どちらも、インストールする道具を 1 行に 1 つずつ書いたファイル。違いは、その道具を使う場所にある。
+
+| ファイル | 書く道具 | 使う場所 | このサンプルにあるか |
+|---|---|---|---|
+| `requirements.txt` | プログラムが動くのに必要な道具 | 本番（このサンプルでは AWS 上の Lambda） | ない |
+| `requirements-dev.txt` | 開発中だけ使う道具（テストなど） | 手元の Mac | ある（pytest の 1 行） |
+
+- `requirements.txt` がないのは、`src/app.py` が、Python に最初から入っている `json` しか使っていないため。追加でインストールする道具がない。
+- Lambda で使う道具が増えたときは、`src/requirements.txt` を作って書く。`sam build` がこのファイルを読み、書かれた道具を、コードと一緒にまとめて Lambda に送る。
+- ファイル名の決まりは、片方だけにある。`sam build` が読む名前は、`src/` に置いた `requirements.txt` と決まっている。`requirements-dev.txt` の名前は自由で、`pip install -r` に渡せば、どの名前でも読める。
+
 ## 4. .venv（仮想環境）とは
 
 このサンプル専用の、Python の道具の置き場。「仮想環境」と呼ぶ。
