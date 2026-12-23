@@ -87,6 +87,31 @@ pytest
 - Lambda で使う道具が増えたときは、`src/requirements.txt` を作って書く。`sam build` がこのファイルを読み、書かれた道具を、コードと一緒にまとめて Lambda に送る。
 - ファイル名の決まりは、片方だけにある。`sam build` が読む名前は、`src/` に置いた `requirements.txt` と決まっている。`requirements-dev.txt` の名前は自由で、`pip install -r` に渡せば、どの名前でも読める。
 
+### requirements.txt の中身をインストールする
+
+`requirements-dev.txt` と同じ書き方で、`-r` の後ろのファイル名だけを変える。
+
+```bash
+pip install -r requirements.txt
+```
+
+インストールする人は、場面で変わる。
+
+| 場面 | インストールする人 |
+|---|---|
+| 手元の Mac で、`requirements.txt` の道具を使いたいとき | 自分で `pip install -r requirements.txt` を実行する（`.venv` に入った状態で） |
+| Lambda（AWS 上）で使う道具 | `sam build` が自動で行う。`src/requirements.txt` を読み、書かれた道具をコードと一緒にまとめて Lambda に送る |
+
+- Lambda のために、自分で `pip install` を実行する必要はない。`sam build` が代わりに実行する。
+- 手元の Mac で `src/app.py` を動かして確かめたいときは、同じ道具が Mac にも要る。その場合は、自分で上のコマンドを実行する。
+- 2 つのファイルをまとめてインストールするときは、`-r` を並べて書く。
+
+  ```bash
+  pip install -r requirements.txt -r requirements-dev.txt
+  ```
+
+- このサンプルには `requirements.txt` がない。道具が増えたときに、`src/requirements.txt` を作って道具の名前を書き、`sam build` を実行する。
+
 ## 4. .venv（仮想環境）とは
 
 このサンプル専用の、Python の道具の置き場。「仮想環境」と呼ぶ。
